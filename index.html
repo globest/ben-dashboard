@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Believers Equipping Network Music Ministry</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Neutrals with Deep Indigo Accents -->
+    <!-- Application Structure Plan: The application uses a dashboard-style, tabbed navigation architecture to logically segment the ministry's multifaceted needs. The structure is divided into 'Overview', 'Team Structure', 'Training & Growth', and 'Operations & Goals'. This allows ministry leaders to quickly switch contexts—from analyzing member demographics to tracking the June 12 countdown or monitoring the 2-year sound system roadmap—without losing the overarching vision. The interactive elements (charts, toggles) facilitate active engagement with the data. -->
+    <!-- Visualization & Content Choices: 
+        1. Member Demographics -> Goal: Understand team composition -> Viz: Donut Chart (Chart.js) -> Interaction: Hover for exact counts -> Justification: Clearly shows the proportion of singers vs instrumentalists vs global members. -> Library: Chart.js
+        2. Consistency Tracking -> Goal: Monitor prayer and training habits against school schedules -> Viz: Bar Chart (Chart.js) -> Interaction: Hover for metrics -> Justification: Compares target consistency metrics against actual performance to identify gaps. -> Library: Chart.js
+        3. Songwriting Process -> Goal: Map alignment with pastoral messages -> Viz: Interactive HTML Flow Diagram -> Interaction: Click steps for details -> Justification: Breaks down a complex reactive workflow into digestible steps. -> Library: HTML/Tailwind
+        4. June 12 Countdown -> Goal: Build anticipation and urgency -> Viz: Dynamic JS Countdown Timer -> Interaction: Real-time update -> Justification: Keeps the major annual goal front-and-center. -> Library: Vanilla JS
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        .nav-button.active {
+            border-bottom: 4px solid #4f46e5;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+        }
+        .timeline-node {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #4f46e5;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            z-index: 10;
+        }
+        .timeline-line {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 2px;
+            height: 100%;
+            background-color: #c7d2fe;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased h-screen flex flex-col overflow-x-hidden">
+
+    <header class="bg-white shadow-sm z-10 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold text-indigo-900 tracking-tight">Believers Equipping Network</h1>
+                    <p class="text-slate-500 font-medium text-sm mt-1">Music Ministry Strategic Dashboard | HQ: Auchi, Nigeria</p>
+                </div>
+                <div class="mt-4 md:mt-0 flex space-x-2 text-2xl">
+                    <span>🎵</span><span>🙏</span><span>🌍</span>
+                </div>
+            </div>
+        </div>
+        
+        <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-2 flex overflow-x-auto border-b border-slate-200">
+            <button onclick="switchTab('overview')" id="nav-overview" class="nav-button active whitespace-nowrap py-3 px-4 text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Overview</button>
+            <button onclick="switchTab('structure')" id="nav-structure" class="nav-button whitespace-nowrap py-3 px-4 text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Team Structure</button>
+            <button onclick="switchTab('training')" id="nav-training" class="nav-button whitespace-nowrap py-3 px-4 text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Training & Consistency</button>
+            <button onclick="switchTab('operations')" id="nav-operations" class="nav-button whitespace-nowrap py-3 px-4 text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors">Operations & Goals</button>
+        </nav>
+    </header>
+
+    <main class="flex-grow p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full overflow-y-auto">
+        
+        <section id="tab-overview" class="block animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-indigo-900 mb-2">Ministry Overview</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    This section provides a high-level summary of the Believers Equipping Network Music Ministry. Drawing inspiration from standard-setting ministries like Hillsong Worship, Tim Godfrey, and Saints Community Church, our goal is to maintain deep spiritual alignment while achieving musical excellence. This dashboard monitors our core pillars: spiritual consistency, skill development, balancing academics, and national outreach from our Auchi headquarters.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="glass-card p-6 flex flex-col justify-center items-center text-center">
+                    <span class="text-4xl mb-2">👥</span>
+                    <h3 class="text-slate-500 text-sm font-bold uppercase tracking-wider">Total Members</h3>
+                    <p class="text-3xl font-extrabold text-indigo-700 mt-2">42</p>
+                </div>
+                <div class="glass-card p-6 flex flex-col justify-center items-center text-center">
+                    <span class="text-4xl mb-2">📍</span>
+                    <h3 class="text-slate-500 text-sm font-bold uppercase tracking-wider">Locations</h3>
+                    <p class="text-3xl font-extrabold text-indigo-700 mt-2">National</p>
+                    <p class="text-xs text-slate-400 mt-1">Auchi HQ + Branches</p>
+                </div>
+                <div class="glass-card p-6 flex flex-col justify-center items-center text-center">
+                    <span class="text-4xl mb-2">📅</span>
+                    <h3 id="overview-event-name" class="text-slate-500 text-sm font-bold uppercase tracking-wider">Next Major Event</h3>
+                    <p id="countdown-overview" class="text-3xl font-extrabold text-amber-600 mt-2">--</p>
+                </div>
+                <div class="glass-card p-6 flex flex-col justify-center items-center text-center">
+                    <span class="text-4xl mb-2">🎧</span>
+                    <h3 class="text-slate-500 text-sm font-bold uppercase tracking-wider">Sound Upgrade Phase</h3>
+                    <p class="text-3xl font-extrabold text-indigo-700 mt-2">Year 1</p>
+                    <p class="text-xs text-slate-400 mt-1">Of 2-Year Plan</p>
+                </div>
+            </div>
+            
+            <div class="glass-card p-6 border-l-4 border-indigo-600">
+                <h3 class="text-xl font-bold text-slate-800 mb-2">Core Ministry Directives</h3>
+                <ul class="list-disc list-inside text-slate-600 space-y-2 ml-2">
+                    <li>Maintain unwavering consistency in intercessory prayers.</li>
+                    <li>Develop a systemic approach to vocal and instrumental mastery.</li>
+                    <li>Create frameworks that support members balancing ministry with demanding academic schoolwork.</li>
+                    <li>Write profound, original worship songs derived strictly from the pastoral teachings.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="tab-structure" class="hidden animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-indigo-900 mb-2">Team Structure & Inventory</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Understanding our manpower and physical resources is crucial for effective deployment. This section breaks down the distribution of our 42 members across instrumental, vocal, and global domains. It also catalogs our current foundational equipment, highlighting the baseline from which our 1-2 year sound system upgrade will build.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="glass-card p-6">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4 text-center">Member Demographics</h3>
+                    <div class="chart-container">
+                        <canvas id="structureChart"></canvas>
+                    </div>
+                    <div class="mt-6 flex justify-center space-x-6 text-sm">
+                        <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-indigo-600 mr-2"></span>Auchi Singers (20)</div>
+                        <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-amber-500 mr-2"></span>Instrumentalists (12)</div>
+                        <div class="flex items-center"><span class="w-3 h-3 rounded-full bg-teal-500 mr-2"></span>Global Branches (10)</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-6">
+                    <div class="glass-card p-6">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Current Equipment Inventory</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <div class="flex items-center">
+                                    <span class="text-2xl mr-4">🥁</span>
+                                    <span class="font-medium text-slate-700">Drum Set</span>
+                                </div>
+                                <span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full">Active</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <div class="flex items-center">
+                                    <span class="text-2xl mr-4">🎹</span>
+                                    <span class="font-medium text-slate-700">Keyboard</span>
+                                </div>
+                                <span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full">Active</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <div class="flex items-center">
+                                    <span class="text-2xl mr-4">🎤</span>
+                                    <span class="font-medium text-slate-700">Microphones & Stand</span>
+                                </div>
+                                <span class="px-3 py-1 bg-green-100 text-green-800 text-xs font-bold rounded-full">Active</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg border border-slate-100">
+                                <div class="flex items-center">
+                                    <span class="text-2xl mr-4">🎛️</span>
+                                    <span class="font-medium text-slate-700">Amplifier System</span>
+                                </div>
+                                <span class="px-3 py-1 bg-amber-100 text-amber-800 text-xs font-bold rounded-full">Needs Upgrade</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-card p-6 bg-indigo-50 border-indigo-100">
+                        <h3 class="text-lg font-bold text-indigo-900 mb-2">Remote Branch Management Challenge</h3>
+                        <p class="text-sm text-slate-700">
+                            <strong>Challenge:</strong> Maintaining contact and training with the 10 Global Ministry members located outside Auchi and academic environments.
+                        </p>
+                        <p class="text-sm text-slate-700 mt-2">
+                            <strong>Interactive Solution:</strong> Implement a digital repository for weekly voice notes, virtual rehearsal links (Zoom/Meet), and synchronized prayer chains to ensure they remain integrated with the Auchi HQ rhythm.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-training" class="hidden animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-indigo-900 mb-2">Training & Consistency Metrics</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Consistency is our greatest challenge and priority. This section tracks our weekly goals against actual adherence in prayer, vocal training, and instrumental practice. Crucially, it provides a framework for members to balance these spiritual and skill-based commitments alongside heavy academic workloads.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 glass-card p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-slate-800">Weekly Consistency Tracker</h3>
+                        <select id="timeframe-select" onchange="updateTrainingData()" class="bg-slate-100 border border-slate-300 text-slate-700 text-sm rounded-md focus:ring-indigo-500 focus:border-indigo-500 block p-2">
+                            <option value="current">Current Week</option>
+                            <option value="past">Past Month Avg</option>
+                        </select>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="trainingChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-slate-500 mt-4">Measures percentage of members meeting their weekly participation targets.</p>
+                </div>
+
+                <div class="flex flex-col gap-4">
+                    <div class="glass-card p-5 border-l-4 border-amber-500 hover:shadow-md transition-shadow cursor-pointer" onclick="toggleDetails('school-details')">
+                        <h4 class="font-bold text-slate-800 flex justify-between items-center">
+                            Combining with School Work 
+                            <span class="text-xs bg-slate-200 px-2 py-1 rounded text-slate-600">Click to expand</span>
+                        </h4>
+                        <div id="school-details" class="hidden mt-3 text-sm text-slate-600 space-y-2">
+                            <p>To support student members, we implement:</p>
+                            <ul class="list-disc pl-4 space-y-1">
+                                <li><strong>Flexible Rehearsals:</strong> Shifted to weekends or strictly timed 90-minute weekday sessions.</li>
+                                <li><strong>Academic Checks:</strong> Grade accountability before ministry assignments.</li>
+                                <li><strong>Asynchronous Learning:</strong> Distributing vocal parts via WhatsApp for personal study between classes.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-5 border-l-4 border-teal-500 hover:shadow-md transition-shadow cursor-pointer" onclick="toggleDetails('vocal-details')">
+                        <h4 class="font-bold text-slate-800 flex justify-between items-center">
+                            Vocal Learning Consistency
+                            <span class="text-xs bg-slate-200 px-2 py-1 rounded text-slate-600">Click to expand</span>
+                        </h4>
+                        <div id="vocal-details" class="hidden mt-3 text-sm text-slate-600 space-y-2">
+                            <p>Structured approach for the 20 Auchi singers:</p>
+                            <ul class="list-disc pl-4 space-y-1">
+                                <li>Mandatory 15-minute daily vocal warm-up routines.</li>
+                                <li>Weekly pitch and harmony tests.</li>
+                                <li>Studying complex arrangements (e.g., Hillsong, Emma oh myGod) to push boundaries.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-5 border-l-4 border-indigo-500 hover:shadow-md transition-shadow cursor-pointer" onclick="toggleDetails('instrument-details')">
+                        <h4 class="font-bold text-slate-800 flex justify-between items-center">
+                            Instrumentalist Training
+                            <span class="text-xs bg-slate-200 px-2 py-1 rounded text-slate-600">Click to expand</span>
+                        </h4>
+                        <div id="instrument-details" class="hidden mt-3 text-sm text-slate-600 space-y-2">
+                            <p>For the 12 instrumentalists:</p>
+                            <ul class="list-disc pl-4 space-y-1">
+                                <li>Skill auditing every quarter.</li>
+                                <li>Pairing beginners with advanced players for mentorship.</li>
+                                <li>Dedicated pure-music rehearsal separate from vocalists to tighten the groove.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab-operations" class="hidden animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-indigo-900 mb-2">Operations, Process & Big Goals</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    This section visualizes our operational workflows and long-term targets. We feature our unique songwriting process—which does not rely on direct pastoral collaboration but rather deep listening to the preached word—alongside the countdown to our major annual June 12 meeting and the roadmap for our crucial sound system overhaul.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="glass-card p-6">
+                    <h3 class="text-xl font-bold text-slate-800 mb-6">Songwriting Process Flow</h3>
+                    <p class="text-sm text-slate-600 mb-6 italic">We listen to the Pastor's messages independently and structure our sound to align with the house vision.</p>
+                    
+                    <div class="relative pl-8 space-y-6">
+                        <div class="timeline-line"></div>
+                        
+                        <div class="relative flex flex-col group cursor-pointer" onclick="highlightProcess(this)">
+                            <div class="timeline-node">1</div>
+                            <h4 class="text-md font-bold text-indigo-900">Sermon Absorption</h4>
+                            <p class="text-sm text-slate-600 mt-1">Ministry leadership listens to Sunday/Midweek messages intensely, taking notes on recurring theological themes.</p>
+                        </div>
+                        
+                        <div class="relative flex flex-col group cursor-pointer" onclick="highlightProcess(this)">
+                            <div class="timeline-node">2</div>
+                            <h4 class="text-md font-bold text-slate-700 group-hover:text-indigo-900 transition-colors">Thematic Extraction</h4>
+                            <p class="text-sm text-slate-600 mt-1">Isolate specific phrases, scriptures, and the core message focus (e.g., Faith, Grace, Consecration).</p>
+                        </div>
+
+                        <div class="relative flex flex-col group cursor-pointer" onclick="highlightProcess(this)">
+                            <div class="timeline-node">3</div>
+                            <h4 class="text-md font-bold text-slate-700 group-hover:text-indigo-900 transition-colors">Melodic Drafting</h4>
+                            <p class="text-sm text-slate-600 mt-1">Songwriters map lyrics to contemporary, high-energy or deep worship melodies inspired by our reference ministries.</p>
+                        </div>
+
+                        <div class="relative flex flex-col group cursor-pointer" onclick="highlightProcess(this)">
+                            <div class="timeline-node">4</div>
+                            <h4 class="text-md font-bold text-slate-700 group-hover:text-indigo-900 transition-colors">Rehearsal & Integration</h4>
+                            <p class="text-sm text-slate-600 mt-1">Teach to the 20 Auchi singers and record reference tracks for the 10 Global branches.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-6">
+                    <div class="glass-card p-6 bg-gradient-to-br from-indigo-900 to-indigo-700 text-white text-center">
+                        <h3 class="text-xl font-bold mb-4 uppercase tracking-widest text-indigo-200">Major Annual Gatherings</h3>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- June 12 -->
+                            <div class="bg-indigo-800/50 p-4 rounded-xl border border-indigo-500/30">
+                                <p class="text-2xl font-extrabold mb-1">JUNE 12</p>
+                                <p class="text-xs text-indigo-200 mb-4">Mid-Year Special</p>
+                                <div class="flex justify-center space-x-2">
+                                    <div class="bg-white/10 p-2 rounded w-16">
+                                        <span id="june-days" class="block text-xl font-bold">00</span>
+                                        <span class="text-[10px] uppercase">Days</span>
+                                    </div>
+                                    <div class="bg-white/10 p-2 rounded w-16">
+                                        <span id="june-hours" class="block text-xl font-bold">00</span>
+                                        <span class="text-[10px] uppercase">Hrs</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- December -->
+                            <div class="bg-indigo-800/50 p-4 rounded-xl border border-indigo-500/30">
+                                <p class="text-2xl font-extrabold mb-1">DEC 1-7</p>
+                                <p class="text-xs text-indigo-200 mb-4">End of Year Meeting</p>
+                                <div class="flex justify-center space-x-2">
+                                    <div class="bg-white/10 p-2 rounded w-16">
+                                        <span id="dec-days" class="block text-xl font-bold">00</span>
+                                        <span class="text-[10px] uppercase">Days</span>
+                                    </div>
+                                    <div class="bg-white/10 p-2 rounded w-16">
+                                        <span id="dec-hours" class="block text-xl font-bold">00</span>
+                                        <span class="text-[10px] uppercase">Hrs</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card p-6">
+                        <h3 class="text-lg font-bold text-slate-800 mb-4">Accelerated Sound System Roadmap</h3>
+                        <p class="text-xs text-indigo-600 font-medium mb-4 italic">Target: Achieve "Standard" Setup before December meeting.</p>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="font-bold text-indigo-700">Phase 1: Optimization (May-June)</span>
+                                    <span class="text-slate-500">In Progress</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                                    <div class="bg-indigo-600 h-2.5 rounded-full" style="width: 80%"></div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Maximizing current Drum set & Keyboard. Adding DI boxes, acoustic treatment, and essential cabling for June 12.</p>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="font-bold text-slate-700">Phase 2: "The Standard" (July-Nov)</span>
+                                    <span class="text-amber-600 font-bold">Pre-Dec Target</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                                    <div class="bg-amber-400 h-2.5 rounded-full" style="width: 15%"></div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Procuring 32-Channel Digital Mixer (e.g., X32), In-Ear Monitors (IEMs) for band & lead vocals, and 2 Active FOH Speakers + Subwoofer.</p>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span class="font-bold text-slate-700">Phase 3: Expansion (Next Year)</span>
+                                    <span class="text-slate-500">Planned</span>
+                                </div>
+                                <div class="w-full bg-slate-200 rounded-full h-2.5">
+                                    <div class="bg-slate-300 h-2.5 rounded-full" style="width: 0%"></div>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">Full wireless IEM coverage for all 20 singers, Line Arrays, and dedicated broadcast interface for Global branches.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        let structureChartInstance = null;
+        let trainingChartInstance = null;
+
+        const trainingDataCurrent = [75, 60, 85];
+        const trainingDataPast = [65, 50, 70];
+
+        function switchTab(tabId) {
+            document.querySelectorAll('main > section').forEach(sec => {
+                sec.classList.add('hidden');
+                sec.classList.remove('block');
+            });
+            document.querySelectorAll('.nav-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            document.getElementById('tab-' + tabId).classList.remove('hidden');
+            document.getElementById('tab-' + tabId).classList.add('block');
+            document.getElementById('nav-' + tabId).classList.add('active');
+
+            if (tabId === 'structure' && !structureChartInstance) {
+                initStructureChart();
+            }
+            if (tabId === 'training' && !trainingChartInstance) {
+                initTrainingChart();
+            }
+        }
+
+        function toggleDetails(id) {
+            const el = document.getElementById(id);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+            } else {
+                el.classList.add('hidden');
+            }
+        }
+
+        function highlightProcess(element) {
+            const allSteps = element.parentElement.querySelectorAll('h4');
+            allSteps.forEach(h => {
+                h.classList.remove('text-indigo-900');
+                h.classList.add('text-slate-700');
+            });
+            const targetH4 = element.querySelector('h4');
+            targetH4.classList.remove('text-slate-700');
+            targetH4.classList.add('text-indigo-900');
+        }
+
+        function initStructureChart() {
+            const ctx = document.getElementById('structureChart').getContext('2d');
+            structureChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Auchi Singers', 'Instrumentalists', 'Global Ministry'],
+                    datasets: [{
+                        data: [20, 12, 10],
+                        backgroundColor: ['#4f46e5', '#f59e0b', '#14b8a6'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ' + context.raw + ' members';
+                                }
+                            }
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        function initTrainingChart() {
+            const ctx = document.getElementById('trainingChart').getContext('2d');
+            trainingChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Consistent Prayers', 'Vocal Learning', 'Instrument Practice'],
+                    datasets: [
+                        {
+                            label: 'Target (%)',
+                            data: [100, 100, 100],
+                            backgroundColor: '#e2e8f0',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Actual (%)',
+                            data: trainingDataCurrent,
+                            backgroundColor: '#4f46e5',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                callback: function(value) {
+                                    let label = this.getLabelForValue(value);
+                                    if (label.length > 16) {
+                                        let splitPos = label.indexOf(' ', 10);
+                                        if (splitPos !== -1) {
+                                            return [label.substring(0, splitPos), label.substring(splitPos + 1)];
+                                        }
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        function updateTrainingData() {
+            if (!trainingChartInstance) return;
+            const select = document.getElementById('timeframe-select');
+            const data = select.value === 'current' ? trainingDataCurrent : trainingDataPast;
+            
+            trainingChartInstance.data.datasets[1].data = data;
+            trainingChartInstance.update();
+        }
+
+        function initCountdown() {
+            const getNextDate = (month, day) => {
+                const now = new Date();
+                let year = now.getFullYear();
+                let target = new Date(year, month, day); 
+                if (now > target && (now.getTime() - target.getTime() > 86400000)) {
+                    target = new Date(year + 1, month, day);
+                }
+                return target.getTime();
+            };
+
+            const updateTimer = () => {
+                const now = new Date().getTime();
+                
+                const juneTarget = getNextDate(5, 12); // June 12
+                const decTarget = getNextDate(11, 1);  // Dec 1
+
+                const distJune = juneTarget - now;
+                const distDec = decTarget - now;
+
+                // Update June
+                if(document.getElementById("june-days")) {
+                    document.getElementById("june-days").innerText = Math.max(0, Math.floor(distJune / (1000 * 60 * 60 * 24))).toString().padStart(2, '0');
+                    document.getElementById("june-hours").innerText = Math.max(0, Math.floor((distJune % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).toString().padStart(2, '0');
+                }
+
+                // Update Dec
+                if(document.getElementById("dec-days")) {
+                    document.getElementById("dec-days").innerText = Math.max(0, Math.floor(distDec / (1000 * 60 * 60 * 24))).toString().padStart(2, '0');
+                    document.getElementById("dec-hours").innerText = Math.max(0, Math.floor((distDec % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).toString().padStart(2, '0');
+                }
+
+                // Update Overview (whichever is closer)
+                const overviewEl = document.getElementById("countdown-overview");
+                const overviewLabel = document.getElementById("overview-event-name");
+                
+                if(overviewEl && overviewLabel) {
+                    if (distJune < distDec) {
+                        overviewLabel.innerText = "Days to June 12 Event";
+                        overviewEl.innerText = Math.floor(distJune / (1000 * 60 * 60 * 24)) + " Days";
+                    } else {
+                        overviewLabel.innerText = "Days to December Event";
+                        overviewEl.innerText = Math.floor(distDec / (1000 * 60 * 60 * 24)) + " Days";
+                    }
+                }
+            };
+
+            updateTimer();
+            setInterval(updateTimer, 60000); 
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initCountdown();
+        });
+
+    </script>
+</body>
+</html>
